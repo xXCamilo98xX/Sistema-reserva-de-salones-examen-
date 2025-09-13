@@ -1,0 +1,70 @@
+@startuml SistemaReservaSalones
+
+' ===== Clases base =====
+class Usuario {
+    - id:int
+    - nombre:string
+    - correoInstitucional:string
+    + iniciarSesion():boolean
+}
+
+class Estudiante {
+    + reservarSalon(salon:Salon, fecha:date, horaInicio:time, horaFin:time):Reserva
+    + cancelarReserva(reserva:Reserva):void
+}
+
+class Docente {
+    + reservarSalon(salon:Salon, fecha:date, horaInicio:time, horaFin:time):Reserva
+    + cancelarReserva(reserva:Reserva):void
+}
+
+class Administrador {
+    + gestionarPermisos(usuario:Usuario, permiso:string):void
+    + integrarCalendario(calendario:CalendarioAcademico):void
+}
+
+' ===== Entidades principales =====
+class Salon {
+    - id:int
+    - nombre:string
+    - capacidad:int
+    - recursos:string
+    + verificarDisponibilidad(fecha:date, horaInicio:time, horaFin:time):boolean
+}
+
+class Reserva {
+    - id:int
+    - fecha:date
+    - horaInicio:time
+    - horaFin:time
+    - estado:string
+    + confirmar():void
+    + cancelar():void
+}
+
+class Notificacion {
+    - id:int
+    - mensaje:string
+    - fechaEnvio:date
+    + enviar(usuario:Usuario):void
+}
+
+class CalendarioAcademico {
+    - id:int
+    - eventos:list<string>
+    + consultarEventos():list<string>
+}
+
+' ===== Relaciones =====
+Usuario <|-- Estudiante
+Usuario <|-- Docente
+Usuario <|-- Administrador
+
+Estudiante "1" --> "*" Reserva
+Docente "1" --> "*" Reserva
+Administrador --> CalendarioAcademico
+
+Reserva "*" --> "1" Salon
+Reserva --> Notificacion
+
+@enduml
